@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jenkins Automation Server — Sky Blue Overview</title>
+  <style>
+    /* =========================================
+       Sky Blue Light Theme Tokens
+       ========================================= */
+    :root {
+      --bg-sky-50: #f0f9ff;
+      --bg-sky-100: #e0f2fe;
+      --bg-sky-200: #bae6fd;
+      --surface: #ffffff;
+      --surface-tint: #f8fcff;
+      --border-sky: #cce7fa;
+      --ink-900: #0c2d48;
+      --ink-700: #244b6b;
+      --ink-500: #4c7394;
+      --accent-600: #0284c7;
+      --accent-500: #0ea5e9;
+      --accent-400: #38bdf8;
+      --success-600: #0d9488;
+      --shadow-soft: 0 10px 30px -10px rgba(2, 132, 199, 0.16);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-sky-100) 0%, var(--bg-sky-50) 45%, #ffffff 100%);
+      color: var(--ink-900);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       Decorative Animated Background Clouds / Orbs
+       ========================================= */
+    .sky-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sky-orb {
+      position: absolute;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, rgba(125, 211, 252, 0.45), rgba(186, 230, 253, 0.12));
+      filter: blur(6px);
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+
+    .sky-orb.one {
+      width: 340px;
+      height: 340px;
+      top: -80px;
+      right: -60px;
+    }
+
+    .sky-orb.two {
+      width: 260px;
+      height: 260px;
+      bottom: 8%;
+      left: -70px;
+      animation-delay: -6s;
+    }
+
+    @keyframes drift {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        transform: translate(24px, 18px) scale(1.06);
+      }
+    }
+
+    /* =========================================
+       Navigation
+       ========================================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: rgba(240, 249, 255, 0.85);
+      border-bottom: 1px solid var(--border-sky);
+    }
+
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--ink-900);
+      text-decoration: none;
+    }
+
+    .gear-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-500), var(--accent-600));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+
+    .gear-icon {
+      width: 20px;
+      height: 20px;
+      animation: spinSlow 9s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    nav a {
+      color: var(--ink-700);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      margin-left: 1.25rem;
+      transition: color 0.2s ease;
+    }
+
+    nav a:hover {
+      color: var(--accent-600);
+    }
+
+    /* =========================================
+       Layout Container
+       ========================================= */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    section {
+      margin-top: 3.5rem;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-600);
+      background: var(--bg-sky-100);
+      border: 1px solid var(--border-sky);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    h2 {
+      font-size: 1.75rem;
+      color: var(--ink-900);
+      margin-bottom: 0.6rem;
+    }
+
+    .section-lead {
+      color: var(--ink-700);
+      max-width: 68ch;
+      margin-bottom: 1.75rem;
+    }
+
+    /* =========================================
+       Hero & Animated CI/CD Pipeline
+       ========================================= */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border-sky);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      box-shadow: var(--shadow-soft);
+      animation: fadeUp 0.7s ease-out both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+      line-height: 1.18;
+      color: var(--ink-900);
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 span {
+      color: var(--accent-600);
+    }
+
+    .hero p {
+      color: var(--ink-700);
+      font-size: 1.02rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent-500), var(--accent-600));
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 0.72rem 1.3rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 20px rgba(2, 132, 199, 0.32);
+    }
+
+    .btn-secondary {
+      display: inline-block;
+      background: var(--bg-sky-50);
+      color: var(--accent-600);
+      border: 1px solid var(--border-sky);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: var(--radius-md);
+      transition: background 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-sky-100);
+    }
+
+    /* Animated Pipeline Stage Card */
+    .pipeline-box {
+      background: linear-gradient(160deg, var(--bg-sky-50), var(--bg-sky-100));
+      border: 1px solid var(--border-sky);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      position: relative;
+    }
+
+    .pipeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-700);
+      margin-bottom: 1rem;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--accent-600);
+      background: #ffffff;
+      border: 1px solid var(--border-sky);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-500);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.45);
+        opacity: 0.55;
+      }
+    }
+
+    .stages {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      position: relative;
+    }
+
+    .stage-node {
+      background: var(--surface);
+      border: 1px solid var(--border-sky);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-900);
+      animation: stageCycle 8s infinite;
+    }
+
+    .stage-node:nth-child(1) { animation-delay: 0s; }
+    .stage-node:nth-child(2) { animation-delay: 2s; }
+    .stage-node:nth-child(3) { animation-delay: 4s; }
+    .stage-node:nth-child(4) { animation-delay: 6s; }
+
+    @keyframes stageCycle {
+      0%, 22% {
+        border-color: var(--accent-500);
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
+        transform: translateX(4px);
+      }
+      26%, 100% {
+        border-color: var(--border-sky);
+        background: var(--surface-tint);
+        box-shadow: none;
+        transform: translateX(0);
+      }
+    }
+
+    .stage-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-600);
+      background: var(--bg-sky-100);
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    /* =========================================
+       Feature & Concept Cards
+       ========================================= */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-sky);
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      box-shadow: 0 6px 20px -12px rgba(2, 132, 199, 0.14);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-400);
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      color: var(--ink-900);
+      margin-bottom: 0.45rem;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--ink-700);
+    }
+
+    /* =========================================
+       Animated Controller -> Agents Flow
+       ========================================= */
+    .arch-diagram {
+      background: var(--surface);
+      border: 1px solid var(--border-sky);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      grid-template-columns: 1fr auto 1.3fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .arch-box {
+      background: var(--bg-sky-50);
+      border: 1.5px solid var(--border-sky);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+    }
+
+    .arch-box h3 {
+      font-size: 1rem;
+      color: var(--accent-600);
+      margin-bottom: 0.35rem;
+    }
+
+    .arch-box p {
+      font-size: 0.88rem;
+      color: var(--ink-700);
+    }
+
+    .connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 90px;
+    }
+
+    .track {
+      width: 86px;
+      height: 6px;
+      background: var(--bg-sky-200);
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .packet {
+      width: 24px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-600);
+      position: absolute;
+      top: 0;
+      left: -24px;
+      animation: sendPacket 2.2s linear infinite;
+    }
+
+    @keyframes sendPacket {
+      0% {
+        left: -24px;
+      }
+      100% {
+        left: 86px;
+      }
+    }
+
+    .connector span {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-500);
+    }
+
+    .agents-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    /* =========================================
+       Declarative Pipeline Snippet Preview
+       ========================================= */
+    .code-card {
+      background: var(--surface);
+      border: 1px solid var(--border-sky);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .code-bar {
+      background: var(--bg-sky-100);
+      border-bottom: 1px solid var(--border-sky);
+      padding: 0.7rem 1.15rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-700);
+    }
+
+    pre {
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--ink-900);
+      background: #fafeff;
+    }
+
+    /* =========================================
+       Footer
+       ========================================= */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 2rem 1.5rem 2.75rem;
+      font-size: 0.88rem;
+      color: var(--ink-500);
+      border-top: 1px solid var(--border-sky);
+      background: var(--bg-sky-50);
+    }
+
+    /* =========================================
+       Responsive Rules
+       ========================================= */
+    @media (max-width: 820px) {
+      .hero,
+      .grid-3,
+      .arch-diagram {
+        grid-template-columns: 1fr;
+      }
+
+      .connector {
+        transform: rotate(90deg);
+        margin: 0.25rem auto;
+      }
+
+      nav {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-orb one"></div>
+    <div class="sky-orb two"></div>
+  </div>
+
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span class="gear-badge" aria-hidden="true">
+          <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </span>
+        <span>Jenkins Guide</span>
+      </a>
+      <nav>
+        <a href="#what-is-jenkins">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#pipeline">Jenkinsfile</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" style="margin-top: 0;">
+      <div>
+        <span class="section-tag">Open-Source Automation Server</span>
+        <h1>Automate builds, tests, and releases with <span>Jenkins</span></h1>
+        <p>
+          Jenkins is an extensible, Java-based automation server that powers Continuous Integration (CI)
+          and Continuous Delivery (CD). Whenever developers push code, Jenkins orchestrates repeatable
+          pipelines so bugs are caught early and software ships reliably.
+        </p>
+        <div class="cta-row">
+          <a class="btn-primary" href="#architecture">See How It Works</a>
+          <a class="btn-secondary" href="#pipeline">View Pipeline Example</a>
+        </div>
+      </div>
+
+      <!-- Animated CI/CD Pipeline -->
+      <div class="pipeline-box" aria-label="Animated CI/CD pipeline stages">
+        <div class="pipeline-header">
+          <span>PIPELINE FLOW</span>
+          <span class="live-pill"><span class="live-dot"></span>Active Cycle</span>
+        </div>
+        <div class="stages">
+          <div class="stage-node">
+            <span>1. Code Commit (Git)</span>
+            <span class="stage-badge">Trigger</span>
+          </div>
+          <div class="stage-node">
+            <span>2. Compile &amp; Build</span>
+            <span class="stage-badge">CI</span>
+          </div>
+          <div class="stage-node">
+            <span>3. Automated Tests</span>
+            <span class="stage-badge">Verify</span>
+          </div>
+          <div class="stage-node">
+            <span>4. Package &amp; Deploy</span>
+            <span class="stage-badge">CD</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What Is Jenkins -->
+    <section id="what-is-jenkins">
+      <span class="section-tag">Core Strengths</span>
+      <h2>Why Teams Use Jenkins</h2>
+      <p class="section-lead">
+        Whether acting as a dedicated CI server or a full continuous delivery hub, Jenkins adapts to
+        custom toolchains, on-premises infrastructure, and multi-platform build environments.
+      </p>
+
+      <div class="grid-3">
+        <article class="card">
+          <h3>Continuous Integration &amp; Delivery</h3>
+          <p>
+            Automatically builds changes and runs test suites on every commit, giving fast feedback
+            and keeping mainline code ready for release.
+          </p>
+        </article>
+        <article class="card">
+          <h3>2,300+ Plugins</h3>
+          <p>
+            Connects with Git, Docker, Kubernetes, cloud providers, code scanners, and chat tools
+            through an extensive community plugin ecosystem.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Pipeline as Code</h3>
+          <p>
+            Defines delivery stages inside a version-controlled <code>Jenkinsfile</code> so build
+            workflows stay transparent, reviewable, and repeatable.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Architecture with Animated Job Dispatch -->
+    <section id="architecture">
+      <span class="section-tag">Distributed Execution</span>
+      <h2>Controller &amp; Agents Architecture</h2>
+      <p class="section-lead">
+        Jenkins separates coordination from execution: the controller schedules jobs and stores
+        configuration, while agents run build and test steps across machines or containers.
+      </p>
+
+      <div class="arch-diagram">
+        <div class="arch-box">
+          <h3>Jenkins Controller</h3>
+          <p>
+            Serves the web UI, manages credentials and plugins, queues builds, and dispatches tasks
+            to available agents.
+          </p>
+        </div>
+
+        <div class="connector" aria-hidden="true">
+          <span>DISPATCH</span>
+          <div class="track">
+            <div class="packet"></div>
+          </div>
+          <span>LOGS &amp; STATUS</span>
+        </div>
+
+        <div class="agents-stack">
+          <div class="arch-box">
+            <h3>Linux / Container Agent</h3>
+            <p>Compiles source code, runs unit &amp; integration tests, and builds container images.</p>
+          </div>
+          <div class="arch-box">
+            <h3>Windows / macOS / Cloud Agent</h3>
+            <p>Executes platform-specific builds or ephemeral jobs in parallel for faster feedback.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pipeline Example -->
+    <section id="pipeline">
+      <span class="section-tag">Pipeline as Code</span>
+      <h2>Sample Declarative Jenkinsfile</h2>
+      <p class="section-lead">
+        A declarative pipeline structures your workflow into clear stages—checking out code,
+        building, testing, and deploying.
+      </p>
+
+      <div class="code-card">
+        <div class="code-bar">Jenkinsfile</div>
+        <pre><code>pipeline {
+  agent any
+
+  stages {
+    stage('Build') {
+      steps {
+        echo 'Compiling application...'
+      }
+    }
+    stage('Test') {
+      steps {
+        echo 'Running automated test suite...'
+      }
+    }
+    stage('Deploy') {
+      steps {
+        echo 'Deploying verified build...'
+      }
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Built with HTML5 &amp; CSS3 animations in a light sky-blue theme • Jenkins CI/CD Overview
+  </footer>
+</body>
+</html>
